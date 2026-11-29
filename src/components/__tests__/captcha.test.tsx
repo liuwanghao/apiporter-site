@@ -85,3 +85,47 @@ it('clears a cancelled challenge and releases a later attempt if initialization 
   })
   await expect(timedOut).resolves.toBe('')
 })
+
+it('starts Aliyun traceless verification and accepts the resulting proof', async () => {
+  const init = vi.fn<NonNullable<Window['initAliyunCaptcha']>>()
+  window.initAliyunCaptcha = init
+  const ref = createRef<CaptchaHandle>()
+  render(<Captcha ref={ref} {...config} />)
+
+  const attempt = ref.current?.execute()
+  await waitFor(() => expect(init).toHaveBeenCalledOnce())
+  const options = init.mock.calls[0][0]
+  const instance = {
+    show: vi.fn(),
+    startTracelessVerification: vi.fn(() => options.success('traceless-proof')),
+  }
+  options.getInstance(instance)
+
+  await waitFor(() =>
+    expect(instance.startTracelessVerification).toHaveBeenCalledOnce()
+  )
+  await expect(attempt).resolves.toBe('traceless-proof')
+})
+
+it('releases an initialized challenge that never reports a result and ignores its late proof', async () => {
+  vi.useFakeTimers()
+  const init = vi.fn<NonNullable<Window['initAliyunCaptcha']>>()
+  window.initAliyunCaptcha = init
+  const ref = createRef<CaptchaHandle>()
+  render(<Captcha ref={ref} {...config} />)
+
+  const onResult = vi.fn()
+  void ref.current?.execute().then(onResult)
+  await vi.advanceTimersByTimeAsync(0)
+  const options = init.mock.calls[0][0]
+  const instance = { show: vi.fn(), destroyCaptcha: vi.fn() }
+  options.getInstance(instance)
+  await vi.advanceTimersByTimeAsync(0)
+  expect(instance.show).toHaveBeenCalledOnce()
+
+  await vi.advanceTimersByTimeAsync(90_000)
+  expect(onResult).toHaveBeenCalledExactlyOnceWith('')
+  expect(instance.destroyCaptcha).toHaveBeenCalledOnce()
+  options.success('late-proof')
+  expect(onResult).toHaveBeenCalledExactlyOnceWith('')
+})

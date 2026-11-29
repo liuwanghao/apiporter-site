@@ -29,7 +29,8 @@ import { Turnstile } from '@/components/turnstile'
 export type CaptchaProvider = 'none' | 'turnstile' | 'aliyun'
 
 type AliyunCaptchaInstance = {
-  show: () => void
+  show?: () => void
+  startTracelessVerification?: () => void | Promise<void>
   destroyCaptcha?: () => void
 }
 
@@ -70,6 +71,7 @@ interface CaptchaProps extends CaptchaConfig {
 }
 
 let scriptPromise: Promise<boolean> | undefined
+const ALIYUN_VERIFICATION_TIMEOUT_MS = 90_000
 
 function loadAliyunCaptchaScript(): Promise<boolean> {
   if (window.initAliyunCaptcha) return Promise.resolve(true)
@@ -126,6 +128,7 @@ export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
 
       let cycle: AliyunCaptchaCycle | null = null
       let resolveAttempt: ((token: string) => void) | null = null
+      let attemptTimeout: number | undefined
 
       const initialize = (): AliyunCaptchaCycle => {
         let active = true
@@ -140,6 +143,7 @@ export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
             if (!active) return
             active = false
             window.clearTimeout(timeout)
+            window.clearTimeout(attemptTimeout)
             resolveReady(null)
             if (instance) {
               const finishedInstance = instance
@@ -198,7 +202,21 @@ export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
           resolveAttempt = resolve
           void current.ready
             .then((instance) => {
-              if (instance && cycle === current) instance.show()
+              if (!instance || cycle !== current) return
+              if (!instance.show && !instance.startTracelessVerification) {
+                current.finish()
+                return
+              }
+
+              attemptTimeout = window.setTimeout(
+                () => current.finish(),
+                ALIYUN_VERIFICATION_TIMEOUT_MS
+              )
+              // show also opens the interactive fallback on a traceless retry.
+              instance.show?.()
+              if (cycle === current) {
+                return instance.startTracelessVerification?.()
+              }
             })
             .catch(() => current.finish())
         })
