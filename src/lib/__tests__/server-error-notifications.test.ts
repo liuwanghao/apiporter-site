@@ -28,6 +28,13 @@ import { createElement, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import {
+  login,
+  register,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+} from '@/features/auth/api'
+import type { CaptchaProof } from '@/features/auth/types'
 import { saveModelPricing } from '@/features/model-pricing/api'
 import { useUpdateOption } from '@/features/system-settings/hooks/use-update-option'
 import { handleServerError } from '@/lib/handle-server-error'
@@ -370,6 +377,66 @@ it.each([200, 401])(
       expect(useAuthStore.getState().auth.accessToken).toBeNull()
     }
     client.clear()
+  }
+)
+
+it.each<[string, CaptchaProof]>([
+  ['Aliyun', { captcha_token: 'test-aliyun-proof' }],
+  ['Turnstile', { turnstile: 'test-turnstile-proof' }],
+])(
+  'submits anonymous %s CAPTCHA requests once and preserves the server response',
+  async (_, proof) => {
+    useAuthStore.getState().auth.reset()
+    const refresh = vi
+      .spyOn(XMLHttpRequest.prototype, 'send')
+      .mockImplementation(() => {
+        throw new Error('Unexpected session refresh')
+      })
+    const adapter = vi.fn<AxiosAdapter>(async (config) => {
+      expect(config.headers.get('X-Captcha-Token') ?? undefined).toBe(
+        proof.captcha_token
+      )
+      expect(config.params.turnstile).toBe(proof.turnstile)
+      if (config.url === '/api/user/login') {
+        return {
+          data: { success: true },
+          status: 200,
+          statusText: 'OK',
+          headers: {},
+          config,
+        }
+      }
+      throw new AxiosError('HTTP 401', 'ERR_BAD_REQUEST', config, undefined, {
+        data: { message: 'Request rejected by server' },
+        status: 401,
+        statusText: 'Unauthorized',
+        headers: {},
+        config,
+      })
+    })
+    api.defaults.adapter = adapter
+    const credentials = {
+      username: 'test-user',
+      password: 'test-password',
+      ...proof,
+    }
+    await expect(login(credentials)).resolves.toEqual({ success: true })
+    for (const submit of [
+      () => register(credentials),
+      () => sendEmailVerification('test@example.com', proof),
+      () => sendPasswordResetEmail('test@example.com', proof),
+    ]) {
+      await expect(submit()).rejects.toMatchObject({
+        response: { status: 401 },
+      })
+    }
+    expect(adapter.mock.calls.map(([config]) => config.url)).toEqual([
+      '/api/user/login',
+      '/api/user/register',
+      '/api/verification',
+      '/api/reset_password',
+    ])
+    expect(refresh).not.toHaveBeenCalled()
   }
 )
 

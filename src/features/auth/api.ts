@@ -62,7 +62,8 @@ function captchaRequestOptions(
     headers: proof.captcha_token
       ? { 'X-Captcha-Token': proof.captcha_token }
       : undefined,
-    singleUseAuthorization: Boolean(proof.turnstile || proof.captcha_token),
+    // These endpoints run before sign-in. Never refresh a session or replay a CAPTCHA proof.
+    skipAuthRefresh: true,
   }
 }
 
@@ -87,10 +88,7 @@ export async function login(payload: LoginPayload): Promise<LoginResponse> {
         username: payload.username,
         ...passwordFields,
       },
-      {
-        ...captchaRequestOptions(payload),
-        skipAuthRefresh: true,
-      }
+      captchaRequestOptions(payload)
     )
     if (payload.passwordEncryptionEnabled && !res.data?.success) {
       clearPasswordEncryptionCache()
