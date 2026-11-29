@@ -90,7 +90,7 @@ export function WalletStatsCard(props: WalletStatsCardProps) {
         <div
           key={item.label}
           data-wallet-stat
-          className='bg-card ring-foreground/10 flex min-w-0 flex-col justify-between rounded-xl p-4 ring-1 sm:p-5'
+          className='bg-card ring-foreground/10 min-w-0 rounded-xl p-4 ring-1 sm:p-5'
         >
           <div className='flex items-center gap-2.5'>
             <IconBadge tone={item.tone} size='stat'>

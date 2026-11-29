@@ -58,7 +58,7 @@ Object.defineProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT', {
 describe('wallet stats layout', () => {
   after(() => domWindow.close())
 
-  test('renders three equal wallet metrics on white card surfaces', async () => {
+  test('keeps all three metrics top-aligned when balance has two detail rows', async () => {
     const container = document.createElement('div')
     document.body.append(container)
     const root = createRoot(container)
@@ -71,6 +71,7 @@ describe('wallet stats layout', () => {
               id: 1,
               username: 'demo',
               quota: 120_000,
+              gift_quota: 20_000,
               used_quota: 45_000,
               request_count: 82,
               aff_quota: 0,
@@ -90,6 +91,10 @@ describe('wallet stats layout', () => {
     assert.equal(layout.classList.contains('sm:grid-cols-3'), true)
     assert.equal(layout.children.length, 3)
     assert.equal(stats.length, 3)
+    assert.equal(stats[0].querySelectorAll('dl dd').length, 2)
+    for (const stat of stats) {
+      assert.equal(stat.classList.contains('justify-between'), false)
+    }
     assert.equal(
       [...stats].every(
         (stat) =>
