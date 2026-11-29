@@ -42,6 +42,10 @@ export function getCaptchaConfig(status: SystemStatus | null): CaptchaConfig {
       status?.aliyun_captcha_prefix ?? data?.aliyun_captcha_prefix ?? '',
     aliyunSceneId:
       status?.aliyun_captcha_scene_id ?? data?.aliyun_captcha_scene_id ?? '',
+    aliyunSceneEncrypted:
+      status?.aliyun_captcha_encrypted ??
+      data?.aliyun_captcha_encrypted ??
+      false,
   }
 }
 

@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "Регион CAPTCHA Alibaba Cloud",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "Регион CAPTCHA Alibaba Cloud должен быть cn или sgp",
     "Alibaba Cloud CAPTCHA scene ID": "ID сценария CAPTCHA Alibaba Cloud",
+    "Scene encryption key (ekey)": "Ключ шифрования сценария (ekey)",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "Ключ ekey для CAPTCHA должен содержать 32 байта в кодировке Base64.",
     "billing.rechargeGift.title": "Бонусы за пополнение",
     "billing.rechargeGift.enablePercentage": "Процентный бонус",
     "billing.rechargeGift.percentageDescription": "Ставка применяется к сумме от порога и выше, если не подходит фиксированная сумма или диапазон.",

@@ -25,6 +25,8 @@ import {
 } from 'react'
 
 import { Turnstile } from '@/components/turnstile'
+import type { ApiResponse } from '@/features/auth/types'
+import { api } from '@/lib/http-client'
 
 export type CaptchaProvider = 'none' | 'turnstile' | 'aliyun'
 
@@ -36,6 +38,7 @@ type AliyunCaptchaInstance = {
 
 interface AliyunCaptchaOptions {
   SceneId: string
+  EncryptedSceneId?: string
   mode: 'popup'
   element: string
   button: string
@@ -63,6 +66,7 @@ export interface CaptchaConfig {
   aliyunRegion: string
   aliyunPrefix: string
   aliyunSceneId: string
+  aliyunSceneEncrypted?: boolean
 }
 
 interface CaptchaProps extends CaptchaConfig {
@@ -72,6 +76,19 @@ interface CaptchaProps extends CaptchaConfig {
 
 let scriptPromise: Promise<boolean> | undefined
 const ALIYUN_VERIFICATION_TIMEOUT_MS = 90_000
+
+async function fetchEncryptedScene() {
+  const { data } = await api.post<
+    ApiResponse<{ SceneId: string; EncryptedSceneId: string }>
+  >('/api/captcha/aliyun/scene', undefined, { skipAuthRefresh: true })
+  if (!data.success || !data.data?.SceneId || !data.data.EncryptedSceneId) {
+    return null
+  }
+  return {
+    SceneId: data.data.SceneId,
+    EncryptedSceneId: data.data.EncryptedSceneId,
+  }
+}
 
 function loadAliyunCaptchaScript(): Promise<boolean> {
   if (window.initAliyunCaptcha) return Promise.resolve(true)
@@ -109,7 +126,13 @@ interface AliyunCaptchaCycle {
 
 export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
   function Captcha(props, ref) {
-    const { provider, aliyunRegion, aliyunPrefix, aliyunSceneId } = props
+    const {
+      provider,
+      aliyunRegion,
+      aliyunPrefix,
+      aliyunSceneId,
+      aliyunSceneEncrypted,
+    } = props
     const executeRef = useRef<CaptchaHandle['execute'] | null>(null)
     const id = useId().replaceAll(/[^a-zA-Z0-9_-]/g, '')
     const elementId = `aliyun-captcha-element-${id}`
@@ -160,15 +183,20 @@ export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
           region: aliyunRegion,
           prefix: aliyunPrefix,
         }
-        void loadAliyunCaptchaScript()
-          .then((loaded) => {
+        void Promise.all([
+          loadAliyunCaptchaScript(),
+          aliyunSceneEncrypted
+            ? fetchEncryptedScene()
+            : { SceneId: aliyunSceneId },
+        ])
+          .then(([loaded, scene]) => {
             if (!active) return
-            if (!loaded || !window.initAliyunCaptcha) {
+            if (!loaded || !scene || !window.initAliyunCaptcha) {
               nextCycle.finish()
               return
             }
             window.initAliyunCaptcha({
-              SceneId: aliyunSceneId,
+              ...scene,
               mode: 'popup',
               element: `#${elementId}`,
               button: `#${buttonId}`,
@@ -230,6 +258,7 @@ export const Captcha = forwardRef<CaptchaHandle, CaptchaProps>(
       aliyunPrefix,
       aliyunRegion,
       aliyunSceneId,
+      aliyunSceneEncrypted,
       buttonId,
       elementId,
       provider,

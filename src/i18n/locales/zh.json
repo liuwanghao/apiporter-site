@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "阿里云验证码地域",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "阿里云验证码地域必须为 cn 或 sgp",
     "Alibaba Cloud CAPTCHA scene ID": "阿里云验证码场景 ID",
+    "Scene encryption key (ekey)": "场景加密密钥（ekey）",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "验证码 ekey 必须是经过 Base64 编码的 32 字节密钥。",
     "billing.rechargeGift.title": "充值赠送",
     "billing.rechargeGift.enablePercentage": "按比例赠送",
     "billing.rechargeGift.percentageDescription": "充值金额达到门槛及以上，且未命中固定档位或区间时，按比例赠送。",

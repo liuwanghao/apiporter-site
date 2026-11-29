@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "Région du CAPTCHA Alibaba Cloud",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "La région du CAPTCHA Alibaba Cloud doit être cn ou sgp",
     "Alibaba Cloud CAPTCHA scene ID": "ID de scénario du CAPTCHA Alibaba Cloud",
+    "Scene encryption key (ekey)": "Clé de chiffrement du scénario (ekey)",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "La clé ekey du CAPTCHA doit être une clé de 32 octets encodée en Base64.",
     "billing.rechargeGift.title": "Bonus de recharge",
     "billing.rechargeGift.enablePercentage": "Bonus en pourcentage",
     "billing.rechargeGift.percentageDescription": "Appliquez ce taux à partir du seuil si aucun palier fixe ni aucune tranche ne correspond.",

@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "Khu vực CAPTCHA Alibaba Cloud",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "Khu vực CAPTCHA Alibaba Cloud phải là cn hoặc sgp",
     "Alibaba Cloud CAPTCHA scene ID": "ID kịch bản CAPTCHA Alibaba Cloud",
+    "Scene encryption key (ekey)": "Khóa mã hóa kịch bản (ekey)",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "ekey của CAPTCHA phải là khóa 32 byte được mã hóa Base64.",
     "billing.rechargeGift.title": "Thưởng nạp tiền",
     "billing.rechargeGift.enablePercentage": "Thưởng theo phần trăm",
     "billing.rechargeGift.percentageDescription": "Áp dụng tỷ lệ này khi số tiền đạt hoặc vượt ngưỡng và không khớp mức cố định hoặc khoảng nào.",

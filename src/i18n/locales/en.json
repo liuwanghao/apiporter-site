@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "Alibaba Cloud CAPTCHA region",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "Alibaba Cloud CAPTCHA region must be cn or sgp",
     "Alibaba Cloud CAPTCHA scene ID": "Alibaba Cloud CAPTCHA scene ID",
+    "Scene encryption key (ekey)": "Scene encryption key (ekey)",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "The CAPTCHA ekey must be a Base64-encoded 32-byte key.",
     "billing.rechargeGift.title": "Recharge gifts",
     "billing.rechargeGift.enablePercentage": "Percentage gift",
     "billing.rechargeGift.percentageDescription": "Apply this rate at or above the threshold if no fixed tier or range matches.",

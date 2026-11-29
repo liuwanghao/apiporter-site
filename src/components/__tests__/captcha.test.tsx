@@ -20,7 +20,11 @@ import { act, render, waitFor } from '@testing-library/react'
 import { createRef } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { api } from '@/lib/http-client'
+
 import { Captcha, type CaptchaHandle } from '../captcha'
+
+vi.mock('@/lib/http-client', () => ({ api: { post: vi.fn() } }))
 
 const config = {
   provider: 'aliyun',
@@ -33,7 +37,57 @@ const config = {
 afterEach(() => {
   delete window.initAliyunCaptcha
   delete window.AliyunCaptchaConfig
+  vi.mocked(api.post).mockReset()
   vi.useRealTimers()
+})
+
+it('requests a fresh encrypted scene for every cycle and fails closed when it is unavailable', async () => {
+  const init = vi.fn<NonNullable<Window['initAliyunCaptcha']>>()
+  window.initAliyunCaptcha = init
+  const post = vi.mocked(api.post)
+  post.mockRejectedValueOnce(new Error('unavailable'))
+  const ref = createRef<CaptchaHandle>()
+  render(<Captcha ref={ref} {...config} aliyunSceneEncrypted />)
+  await expect(ref.current?.execute()).resolves.toBe('')
+  expect(init).not.toHaveBeenCalled()
+
+  post.mockResolvedValueOnce({
+    data: { success: true, data: { SceneId: config.aliyunSceneId } },
+  })
+  await expect(ref.current?.execute()).resolves.toBe('')
+  expect(init).not.toHaveBeenCalled()
+
+  for (const [index, encrypted] of [
+    'first-ciphertext',
+    'second-ciphertext',
+  ].entries()) {
+    post.mockResolvedValueOnce({
+      data: {
+        success: true,
+        data: { SceneId: config.aliyunSceneId, EncryptedSceneId: encrypted },
+      },
+    })
+    const attempt = ref.current?.execute()
+    await waitFor(() =>
+      expect(init).toHaveBeenCalledWith(
+        expect.objectContaining({
+          SceneId: config.aliyunSceneId,
+          EncryptedSceneId: encrypted,
+        })
+      )
+    )
+    const options = init.mock.calls[index][0]
+    options.getInstance({
+      startTracelessVerification: () => options.success('proof'),
+    })
+    await expect(attempt).resolves.toBe('proof')
+  }
+  expect(post).toHaveBeenCalledTimes(4)
+  expect(post).toHaveBeenCalledWith(
+    '/api/captcha/aliyun/scene',
+    undefined,
+    expect.anything()
+  )
 })
 
 it('waits for the SDK, then starts a new challenge after each successful verification', async () => {

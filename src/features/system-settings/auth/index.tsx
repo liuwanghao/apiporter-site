@@ -67,6 +67,7 @@ const defaultAuthSettings: AuthSettings = {
   AliyunCaptchaRegion: 'cn',
   AliyunCaptchaPrefix: '',
   AliyunCaptchaSceneId: '',
+  AliyunCaptchaSceneEncryptionKey: '',
   AliyunCaptchaAccessKeyId: '',
   AliyunCaptchaAccessKeySecret: '',
   'passkey.enabled': false,

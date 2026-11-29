@@ -7,6 +7,8 @@
     "Alibaba Cloud CAPTCHA region": "Alibaba Cloud CAPTCHA のリージョン",
     "Alibaba Cloud CAPTCHA region must be cn or sgp": "Alibaba Cloud CAPTCHA のリージョンには cn または sgp を指定してください",
     "Alibaba Cloud CAPTCHA scene ID": "Alibaba Cloud CAPTCHA のシーン ID",
+    "Scene encryption key (ekey)": "シーン暗号化キー（ekey）",
+    "The CAPTCHA ekey must be a Base64-encoded 32-byte key.": "CAPTCHA の ekey には Base64 でエンコードした32バイトの鍵を指定してください。",
     "billing.rechargeGift.title": "チャージ特典",
     "billing.rechargeGift.enablePercentage": "割合でボーナスを付与",
     "billing.rechargeGift.percentageDescription": "チャージ額がしきい値以上で、固定額や範囲に該当しない場合にこの割合を適用します。",

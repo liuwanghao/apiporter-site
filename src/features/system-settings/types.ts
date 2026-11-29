@@ -203,6 +203,7 @@ export type AuthSettings = {
   AliyunCaptchaRegion: string
   AliyunCaptchaPrefix: string
   AliyunCaptchaSceneId: string
+  AliyunCaptchaSceneEncryptionKey: string
   AliyunCaptchaAccessKeyId: string
   AliyunCaptchaAccessKeySecret: string
   'passkey.enabled': boolean

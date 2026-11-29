@@ -117,6 +117,8 @@ const AUTH_SECTIONS = [
             settings.AliyunCaptchaRegion === 'sgp' ? 'sgp' : 'cn',
           AliyunCaptchaPrefix: settings.AliyunCaptchaPrefix,
           AliyunCaptchaSceneId: settings.AliyunCaptchaSceneId,
+          AliyunCaptchaSceneEncryptionKey:
+            settings.AliyunCaptchaSceneEncryptionKey,
           AliyunCaptchaAccessKeyId: settings.AliyunCaptchaAccessKeyId,
           AliyunCaptchaAccessKeySecret: settings.AliyunCaptchaAccessKeySecret,
         }}

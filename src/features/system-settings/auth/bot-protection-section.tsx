@@ -52,6 +52,7 @@ const botProtectionSchema = z.object({
   AliyunCaptchaRegion: z.enum(['cn', 'sgp']),
   AliyunCaptchaPrefix: z.string().optional(),
   AliyunCaptchaSceneId: z.string().optional(),
+  AliyunCaptchaSceneEncryptionKey: z.string().optional(),
   AliyunCaptchaAccessKeyId: z.string().optional(),
   AliyunCaptchaAccessKeySecret: z.string().optional(),
 })
@@ -96,6 +97,7 @@ export function BotProtectionSection({
       form.resetField('TurnstileSecretKey')
       form.resetField('AliyunCaptchaAccessKeyId')
       form.resetField('AliyunCaptchaAccessKeySecret')
+      form.resetField('AliyunCaptchaSceneEncryptionKey')
       updateOptions.reset()
     } catch {
       // The mutation displays the error and preserves the form for retry.
@@ -233,6 +235,26 @@ export function BotProtectionSection({
                     <FormLabel>{t('Alibaba Cloud CAPTCHA scene ID')}</FormLabel>
                     <FormControl>
                       <Input autoComplete='off' {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name='AliyunCaptchaSceneEncryptionKey'
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>{t('Scene encryption key (ekey)')}</FormLabel>
+                    <FormControl>
+                      <Input
+                        type='password'
+                        autoComplete='new-password'
+                        placeholder={t(
+                          'Leave blank to keep the existing credential'
+                        )}
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

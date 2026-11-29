@@ -126,6 +126,7 @@ export interface SystemStatus {
     aliyun_captcha_region?: string
     aliyun_captcha_prefix?: string
     aliyun_captcha_scene_id?: string
+    aliyun_captcha_encrypted?: boolean
     checkin_enabled?: boolean
     checkin_captcha_enabled?: boolean
     email_verification?: boolean
@@ -180,6 +181,7 @@ export interface SystemStatus {
   aliyun_captcha_region?: string
   aliyun_captcha_prefix?: string
   aliyun_captcha_scene_id?: string
+  aliyun_captcha_encrypted?: boolean
   checkin_enabled?: boolean
   checkin_captcha_enabled?: boolean
   email_verification?: boolean
